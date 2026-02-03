@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>羽球人学习指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --court-green: #1a472a;
+      --court-light: #2d5a3d;
+      --shuttle-orange: #e85d04;
+      --shuttle-yellow: #ffba08;
+      --bg-dark: #0d1f14;
+      --bg-card: #162a1e;
+      --text-primary: #f0f4f0;
+      --text-muted: #a8b8a8;
+      --accent: #4ade80;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(74, 222, 128, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem 0;
+    }
+
+    .logo {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--shuttle-yellow), var(--shuttle-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* 主界面：三个大选项 */
+    .main-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .main-option {
+      background: var(--bg-card);
+      border: 2px solid rgba(74, 222, 128, 0.2);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .main-option:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .main-option .option-icon {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .main-option .option-name {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .main-option .option-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* 二级页面：技术要点列表 */
+    .sub-page {
+      display: none;
+    }
+
+    .sub-page.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    .back-bar:hover {
+      color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 1.2em;
+      background: var(--shuttle-orange);
+      border-radius: 2px;
+    }
+
+    /* 每个技术要点 = 标题 + 对应一个视频 */
+    .tech-list {
+      list-style: none;
+    }
+
+    .tech-item {
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(74, 222, 128, 0.1);
+    }
+
+    .tech-item-header {
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: background 0.2s;
+    }
+
+    .tech-item-header:hover {
+      background: rgba(74, 222, 128, 0.06);
+    }
+
+    .tech-item-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .tech-item-up {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tech-item-body {
+      display: none;
+      border-top: 1px solid rgba(74, 222, 128, 0.1);
+    }
+
+    .tech-item.expanded .tech-item-body {
+      display: block;
+    }
+
+    .tech-item.expanded .tech-item-header .arrow {
+      transform: rotate(180deg);
+    }
+
+    .arrow {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-caption {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(74, 222, 128, 0.1);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .dev-credit {
+      position: fixed;
+      bottom: 0.75rem;
+      right: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+      z-index: 10;
+    }
+
+    @media (max-width: 700px) {
+      .main-options {
+        grid-template-columns: 1fr;
+      }
+      .logo { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="logo">羽毛球学习指南</h1>
+    </header>
+
+    <!-- 主界面：三个选项 -->
+    <section id="main-screen">
+      <div class="main-options">
+        <div class="main-option" data-page="basic">
+          <div class="option-icon">🏸</div>
+          <div class="option-name">基本功与发力</div>
+          <div class="option-desc">握拍、挥拍、高远球、发球、内旋发力</div>
+        </div>
+        <div class="main-option" data-page="footwork">
+          <div class="option-icon">👟</div>
+          <div class="option-name">步伐与移动</div>
+          <div class="option-desc">启动步、后场步伐、上网、被动球移动</div>
+        </div>
+        <div class="main-option" data-page="advanced">
+          <div class="option-icon">⚡</div>
+          <div class="option-name">进阶技术与战术</div>
+          <div class="option-desc">杀球、反手、网前、封网、双打与单打</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子页：基本功与发力 -->
+    <div class="sub-page" id="page-basic">
+      <div class="back-bar" data-back="main">← 返回主界面</div>
+      <h2 class="section-title">基本功与发力 · 技术要点与对应视频</h2>
+      <ul class="tech-list">
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">握拍与正确挥拍</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1u54y1T7h4" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练一个视频解答你握拍所有问题 · 正确握拍是发力的基础</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">挥拍发力与伤病预防</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1TM411H7LP" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练教你能远离一切伤病的正确挥拍</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">内旋与鞭打发力</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1rroWYHE65" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">正确内旋动作/发力动作！内旋不对就没有鞭打发力</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">高远球</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1id4y1h7yf" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练教你高远球 · 二十分钟精华演绎轻松打到后场</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">发球与双打发球</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1sh411X7Af" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">羽毛球双打发球教学 · 更隐蔽更具威胁力</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">掉肘与发不上力</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1AwSUY6EC9" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">掉肘导致发不上力怎么改？5个原因和解决方案</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">基本功总论</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1XSRtYyEoT" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">打球好就看基本功！轻松搞定基本功</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 子页：步伐与移动 -->
+    <div class="sub-page" id="page-footwork">
+      <div class="back-bar" data-back="main">← 返回主界面</div>
+      <h2 class="section-title">步伐与移动 · 技术要点与对应视频</h2>
+      <ul class="tech-list">
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">移动中的启动步</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1eDyQBLEed" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">解决步伐卡顿、小碎步、启动时机不对的秘诀</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">最有效的步伐训练</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1g6421u7oM" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">哪些步伐训练最有效？提高速度和爆发力</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">弓箭步（接又低又远的球）</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1ha46etEZ2" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">3步学会顶尖球员弓箭步</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">后场头顶被动、来不及</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1nJtUeYEmP" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">后场尤其是头顶总来不及、转身慢、被动如何解决</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">被动球：被压后场两点怎么办</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV13uzDBoEeY" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">总是被对方快速压后场两点？顶尖球员常用的一招</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">跟练特辑｜跟陈金老师练能力，悄悄惊艳所有人！</span>
+            <span class="tech-item-up">陈金羽毛球</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1EF411v7kf" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">十分钟跟练，练能力悄悄惊艳所有人</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 子页：进阶技术与战术 -->
+    <div class="sub-page" id="page-advanced">
+      <div class="back-bar" data-back="main">← 返回主界面</div>
+      <h2 class="section-title">进阶技术与战术 · 技术要点与对应视频</h2>
+      <ul class="tech-list">
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">杀球与鞭打发力</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1fH4y1L7aT" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">暴力杀球，鞭打/闪动发力 · 有速度、隐蔽与突然</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">杀球、高远球没力气</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1KR4y1z7RP" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练：杀球、高远球没有力气怎么办？一看就会</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">一个视频讲透杀球</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV17k4y1j7Fq" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练一个视频给你讲透杀球</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">反手高远球与借力</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1dJBnBCEjs" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">反手高远球的正确发力方法和借力方法 · 转换重心是关键</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">全网最细反手</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1R24y1n7C2" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练教你全网最细反手 · 从易到难</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">反手过渡球</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1Ra4y1U7pu" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">像李宗伟、安赛龙一样的反手过渡球 · 又稳又隐蔽</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">搓球（龙卷风搓球）</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1fYFse4EEk" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">教你如何搓个又转又贴网的球</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">勾球</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1q22WYQEhN" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">勾球的秘诀 · 贴网、快速、隐蔽</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">封网不漏球</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1ZW421X75r" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">封网再也不漏球的秘诀 · 每一个球都可以封着</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">弹挑、快挑、推挑</span>
+            <span class="tech-item-up">李宇轩教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1KS2yBDEuf" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">让对方反应不过来的挑球 · 单打双打必学</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">单打比赛怎么打</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1nT411t7aC" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练一个视频给你讲透单打比赛</div>
+          </div>
+        </li>
+        <li class="tech-item">
+          <div class="tech-item-header">
+            <span class="tech-item-title">双打发小球</span>
+            <span class="tech-item-up">刘辉教练</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="tech-item-body">
+            <div class="video-wrap">
+              <iframe data-bvid="BV1om4y1L7BV" src="about:blank" allowfullscreen></iframe>
+            </div>
+            <div class="video-caption">刘辉教练双打发小球教学</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <footer>
+      <p>视频来自 B 站：<a href="https://space.bilibili.com/519050265" target="_blank" rel="noopener">李宇轩教练</a>、<a href="https://space.bilibili.com/695650470" target="_blank" rel="noopener">刘辉羽毛球</a> · 仅供学习，版权归原作者</p>
+    </footer>
+    <div class="dev-credit">developer is KQY</div>
+  </div>
+
+  <script>
+    // 主界面三个选项 → 进入对应子页
+    document.querySelectorAll('.main-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const page = opt.dataset.page;
+        document.getElementById('main-screen').style.display = 'none';
+        document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('visible'));
+        document.getElementById('page-' + page).classList.add('visible');
+      });
+    });
+
+    // 返回主界面
+    document.querySelectorAll('.back-bar[data-back="main"]').forEach(bar => {
+      bar.addEventListener('click', () => {
+        document.getElementById('main-screen').style.display = 'block';
+        document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('visible'));
+      });
+    });
+
+    // 技术要点展开/收起，同时只让当前展开项的视频加载（避免多视频同时播放）
+    document.querySelectorAll('.tech-item-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const item = header.closest('.tech-item');
+        const wasOpen = item.classList.contains('expanded');
+        document.querySelectorAll('.tech-item').forEach(i => i.classList.remove('expanded'));
+        if (!wasOpen) item.classList.add('expanded');
+        // 所有 iframe 先设为 about:blank 停止播放
+        document.querySelectorAll('.video-wrap iframe').forEach(iframe => {
+          iframe.src = 'about:blank';
+        });
+        // 只给当前展开项加载视频
+        const openItem = document.querySelector('.tech-item.expanded');
+        if (openItem) {
+          const iframe = openItem.querySelector('.video-wrap iframe');
+          if (iframe && iframe.dataset.bvid) {
+            iframe.src = 'https://player.bilibili.com/player.html?bvid=' + iframe.dataset.bvid + '&high_quality=1';
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
